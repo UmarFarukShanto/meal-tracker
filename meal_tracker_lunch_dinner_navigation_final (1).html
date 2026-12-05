@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>মিল হিসাব</title>
+<style>
+:root{--green:#166534;--green2:#15803d;--bg:#f3f7f3;--ink:#17231b;--muted:#66736a;--line:#dfe8e0;--white:#fff;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali","Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#14532d,#15803d);color:white;padding:22px 16px}
+.head{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(24px,5vw,32px)}.subtitle{opacity:.88;font-size:14px;margin-top:5px}
+main{max-width:900px;margin:20px auto;padding:0 14px 36px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 6px 24px rgba(20,60,30,.05)}
+h2{font-size:19px;margin:0 0 14px}
+label{display:block;color:var(--muted);font-size:14px;font-weight:650;margin-bottom:7px}
+input{width:100%;padding:13px 14px;border:1px solid #d4dfd5;border-radius:12px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+button{font:inherit;border:0;border-radius:14px;cursor:pointer;font-weight:750}
+button:active{transform:scale(.985)}
+.monthbar{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:#f1f7f1;border:1px solid #e2eee3;border-radius:14px;padding:14px;min-width:0}
+.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:clamp(19px,4vw,26px);font-weight:850;margin-top:5px;overflow-wrap:anywhere}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meal-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.meal-btn{min-height:142px;padding:16px 10px;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 12px rgba(0,0,0,.08)}
+.meal-btn.lunch{background:linear-gradient(145deg,#15803d,#166534)}.meal-btn.dinner{background:linear-gradient(145deg,#2563eb,#1d4ed8)}
+.meal-btn .emoji{font-size:34px}.meal-btn .big{font-size:clamp(19px,4vw,24px)}.meal-btn small{font-size:13px;font-weight:550;opacity:.9}
+.count-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.counter{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.counter strong{font-size:22px}.counter .caption{font-size:13px;color:var(--muted)}
+.counter button{width:48px;height:46px;font-size:25px;background:#edf5ed;color:var(--green)}
+.counter .minus{background:#fff0f0;color:var(--red)}
+.hint{font-size:13px;color:var(--muted);line-height:1.55;margin:12px 0 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.primary{background:var(--green);color:white;padding:14px 18px;font-size:16px;flex:1}
+.secondary{background:#edf4ee;color:#245b34;padding:12px 15px}
+.danger{background:#fff0f0;color:var(--red);padding:10px 13px}
+.entry{display:grid;grid-template-columns:1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}
+.entry:last-child{border-bottom:0}.entry-date{font-weight:750}.entry-meta{font-size:13px;color:var(--muted);margin-top:4px}
+.entry-right{text-align:right}.entry-total{font-weight:850;font-size:18px}.entry-buttons{display:flex;gap:6px;justify-content:flex-end;margin-top:7px}
+.smallbtn{padding:7px 10px;background:#edf4ee;color:#285b35;font-size:13px}.smallbtn.del{background:#fff0f0;color:var(--red)}
+.total-line{display:flex;justify-content:space-between;gap:10px;padding-top:12px;border-top:2px solid var(--line);font-weight:800}
+.empty{text-align:center;padding:24px 8px;color:var(--muted)}
+.ratebox{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f8faf8;padding:12px 14px;border-radius:12px;font-size:14px}
+.ratebox strong{color:var(--green)}
+.top-actions{display:flex;gap:8px}.top-actions button{padding:10px 12px;background:rgba(255,255,255,.15);color:white;border:1px solid rgba(255,255,255,.25)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d25;color:white;padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:5;max-width:90%;text-align:center}.toast.show{opacity:1}
+@media(max-width:560px){main{margin-top:13px}.panel{padding:15px;border-radius:16px}.stats{gap:7px}.stat{padding:11px 9px}.stat .label{font-size:11px}.meal-btn{min-height:132px}.date-row{grid-template-columns:1fr}.count-controls{gap:8px}.counter{padding:9px}.counter button{width:43px;height:43px}.money-grid{grid-template-columns:1fr}.actions button{width:100%}}
+@media print{
+ body{background:#fff;color:#111;font-family:Georgia,"Noto Serif Bengali",serif}
+ header,.meal-buttons,.count-controls,.date-row,.actions,.month-history,.hint:not(.print-hint),#toast,.top-actions{display:none!important}
+ main{max-width:none;margin:0;padding:0}.panel{box-shadow:none;border:0;padding:8px 0;margin:0 0 12px}
+ .no-print{display:none!important}.day-navigation,.month-navigation{display:none!important}
+ #monthlyReport{display:block!important}.report-table{font-size:11px}.report-table th,.report-table td{padding:5px}
+ .stats{grid-template-columns:repeat(3,1fr)}.stat{background:#fff;border:1px solid #aaa}
+ .money-grid{display:block}.balance-card{margin-top:8px;background:#fff;border:1px solid #aaa}.deposit-history-list{font-size:11px;color:#111}.deposit-history-list .deposit-row{break-inside:avoid}
+ h1,h2{color:#111}header{display:block;background:#fff;color:#111;padding:0 0 10px}
+ @page{size:A4 portrait;margin:14mm}
+}
+
+/* Final visual polish */
+:root{
+ --green:#166534;--green2:#15803d;--bg:#f4f7f5;--ink:#17231b;
+ --muted:#68766d;--line:#e2e9e3;--white:#fff;--red:#b91c1c;
+ --shadow:0 10px 30px rgba(24,60,36,.07)
+}
+body{background:linear-gradient(180deg,#eaf3ec 0,#f5f8f5 240px,#f5f8f5 100%);line-height:1.5}
+header{padding:26px 16px 30px;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.16),transparent 30%),linear-gradient(125deg,#123f25,#166534 58%,#168044);box-shadow:0 8px 24px rgba(20,83,45,.14)}
+.head{max-width:900px}
+h1{letter-spacing:-.5px;font-weight:850}
+.subtitle{font-size:14px;letter-spacing:.1px}
+main{margin:22px auto;max-width:900px}
+.panel{border:1px solid rgba(218,231,220,.95);border-radius:20px;padding:20px;margin-bottom:17px;box-shadow:var(--shadow);background:rgba(255,255,255,.97)}
+.panel h2{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:850;letter-spacing:-.2px;margin-bottom:16px}
+label{font-size:13px;letter-spacing:.1px}
+input,select{transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus{outline:none;border-color:#39945a;box-shadow:0 0 0 3px rgba(57,148,90,.13)}
+button{transition:transform .15s,filter .15s,box-shadow .15s}
+button:hover{filter:brightness(1.035)}
+.primary{background:linear-gradient(135deg,#166534,#15803d);box-shadow:0 5px 12px rgba(22,101,52,.16)}
+.secondary{background:#edf5ef;border:1px solid #e0ebe2}
+.meal-btn{min-height:150px;border-radius:18px;position:relative;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.10)}
+.meal-btn.lunch{background:linear-gradient(145deg,#22a052,#166534)}
+.meal-btn.dinner{background:linear-gradient(145deg,#3b82f6,#1d4ed8)}
+.meal-btn .emoji{font-size:38px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.meal-btn .big{font-weight:850}
+.counter{background:#fbfdfb;border-color:#e4ece5;border-radius:16px}
+.counter strong{font-variant-numeric:tabular-nums}
+.stat{background:linear-gradient(145deg,#f5faf6,#edf6ef);border-color:#e2eee4;border-radius:16px}
+.stat .value{color:#174d2b}
+.balance-card{display:grid;grid-template-columns:1fr auto;gap:5px 14px;align-items:center;padding:15px 16px;border:1px solid #dfeae1;border-radius:15px;background:linear-gradient(120deg,#f5faf6,#edf6ef)}
+.balance-card span{font-size:13px;color:var(--muted)}
+.balance-card strong{font-size:19px;color:#166534;text-align:right;font-variant-numeric:tabular-nums}
+.balance-card strong:last-child{color:#b91c1c}
+.deposit-entry{background:#fbfdfb!important;border-color:#e4ece5!important;border-radius:16px!important}
+.deposit-history-list{font-size:14px}
+.deposit-history-list .deposit-row{padding:10px 2px!important}
+.ratebox{border:1px dashed #cbdccc;background:#f8fbf8;border-radius:14px}
+.month-history{margin-top:18px}
+#entries{overflow-x:auto;border:1px solid #e6ece7;border-radius:13px}
+.report-table{width:100%;border-collapse:collapse;min-width:560px;font-size:13px}
+.report-table th{background:#eff6f0;color:#315b3d;font-weight:800;white-space:nowrap}
+.report-table th,.report-table td{padding:10px 9px;border-bottom:1px solid #e8eee9;text-align:center}
+.report-table tbody tr:nth-child(even){background:#fbfdfb}
+.report-table tfoot{font-weight:850;background:#f2f7f3}
+.total-line{margin-top:13px;padding:14px 2px 0;border-top:1px solid #dce7de}
+#sheetsSyncPanel{background:linear-gradient(145deg,#fff,#f8fbf9)}
+#syncStatus{padding:9px 11px;background:#f1f7f2;border-radius:10px}
+.top-actions button{border-radius:11px;backdrop-filter:blur(5px)}
+.toast{box-shadow:0 8px 28px rgba(0,0,0,.2)}
+@media(max-width:560px){
+ header{padding:21px 15px 24px}
+ main{margin:14px auto;padding:0 11px 28px}
+ .panel{padding:16px 14px;border-radius:17px;margin-bottom:13px}
+ .panel h2{font-size:18px}
+ .meal-btn{min-height:136px;padding:12px 7px;border-radius:15px}
+ .meal-btn .big{font-size:17px}
+ .meal-btn small{font-size:11px}
+ .stats{margin:12px 0}
+ .stat .value{font-size:20px}
+ .actions{gap:8px}
+ .actions button{min-height:44px}
+ .balance-card{padding:13px}
+}
+@media print{
+ body{background:#fff}
+ .panel{border:0;box-shadow:none}
+ #entries{overflow:visible;border:0}
+ .report-table{min-width:0;width:100%}
+ .report-table th,.report-table td{border:1px solid #bbb}
+}
+
+
+.month-navigation{grid-template-columns:auto minmax(130px,1fr) auto;align-items:end}
+.this-month-btn{grid-column:1/-1;width:100%}
+.day-navigation{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.nav-btn{min-height:44px;padding:10px 13px;border:1px solid #d9e8dc;border-radius:12px;background:linear-gradient(135deg,#f0f7f1,#e8f3ea);color:#205b32;font-size:14px;font-weight:800;white-space:nowrap}
+.nav-btn:active{background:#dcefe0;transform:scale(.98)}
+@media(max-width:560px){
+ .month-navigation{grid-template-columns:1fr 1fr;gap:8px}
+ .month-navigation>div{grid-column:1/-1;grid-row:1}
+ .month-navigation #prevMonth{grid-column:1;grid-row:2}
+ .month-navigation #nextMonth{grid-column:2;grid-row:2}
+ .month-navigation .this-month-btn{grid-column:1/-1;grid-row:3}
+ .day-navigation{gap:8px}
+ .nav-btn{font-size:13px;padding:10px 7px}
+}
+
+</style>
+</head>
+<body>
+<header><div class="head">
+ <div><h1>🍛 আমার মিল হিসাব</h1><div class="subtitle">দুপুর ও রাতের মিল · মাসভিত্তিক হিসাব</div></div>
+ <div class="top-actions"><button id="exportBtn">Backup</button><button id="importBtn">Restore</button><input type="file" id="fileInput" accept="application/json" hidden></div>
+</div></header>
+<main>
+ <section class="panel">
+  <h2>➕ আজকের / আগের দিনের মিল যোগ করো</h2>
+  <div class="date-row">
+   <div><label for="entryDate">তারিখ নির্বাচন করো</label><input type="date" id="entryDate"></div>
+   <div><label>নির্বাচিত তারিখ</label><input id="dateLabel" readonly value=""></div>
+  </div>
+  <div class="day-navigation" aria-label="দিন পরিবর্তন">
+   <button class="nav-btn" id="prevDay" type="button">‹ আগের দিন</button>
+   <button class="nav-btn" id="nextDay" type="button">পরের দিন ›</button>
+  </div>
+  <div class="meal-buttons">
+   <button class="meal-btn lunch" id="addLunch"><span class="emoji">☀️</span><span class="big">দুপুরের মিল +১</span><small>ট্যাপ করলে ১ মিল যোগ হবে</small></button>
+   <button class="meal-btn dinner" id="addDinner"><span class="emoji">🌙</span><span class="big">রাতের মিল +১</span><small>ট্যাপ করলে ১ মিল যোগ হবে</small></button>
+  </div>
+  <div class="count-controls">
+   <div class="counter"><div><div class="caption">দুপুরের মিল</div><strong id="lunchCount">০</strong></div><div><button class="minus" id="minusLunch" aria-label="দুপুরের মিল কমাও">−</button></div></div>
+   <div class="counter"><div><div class="caption">রাতের মিল</div><strong id="dinnerCount">০</strong></div><div><button class="minus" id="minusDinner" aria-label="রাতের মিল কমাও">−</button></div></div>
+  </div>
+  <p class="hint">আগের মাসের হিসাব যোগ করতে তারিখ থেকে সেই মাসের দিন নির্বাচন করে দুপুর বা রাতের বোতামে চাপ দাও। একই তারিখে একাধিক মিলও যোগ করা যাবে।</p>
+  <div class="actions"><button class="primary" id="saveDay">এই দিনের হিসাব সংরক্ষণ</button><button class="secondary" id="clearDay">দিনের ইনপুট মুছুন</button></div>
+ </section>
+
+ <section class="panel">
+  <h2>📅 মাসের হিসাব</h2>
+  <div class="monthbar month-navigation">
+   <button class="nav-btn" id="prevMonth" type="button" aria-label="আগের মাস">‹ আগের মাস</button>
+   <div><label for="monthSelect">যে মাসের হিসাব দেখতে চাও</label><input type="month" id="monthSelect"></div>
+   <button class="nav-btn" id="nextMonth" type="button" aria-label="পরের মাস">পরের মাস ›</button>
+   <button class="secondary this-month-btn" id="thisMonth">এই মাস</button>
+  </div>
+  <div class="stats">
+   <div class="stat"><div class="label">মোট মিল</div><div class="value" id="monthMeals">০</div></div>
+   <div class="stat"><div class="label">মোট বিল</div><div class="value" id="monthBill">৳০</div></div>
+   <div class="stat"><div class="label">মিলের দিন</div><div class="value" id="mealDays">০</div></div>
+  </div>
+  <div class="money-grid">
+   <div class="balance-card"><span>মোট জমা</span><strong id="depositShown">৳০</strong><span>বাকি</span><strong id="balanceShown">৳০</strong></div>
+  </div>
+  <div class="actions">
+   <button class="secondary" id="csvBtn">Spreadsheet / CSV</button>
+   <button class="secondary" id="pdfBtn">PDF / Print</button>
+  </div>
+  <div class="deposit-entry" style="margin-top:14px;padding:14px;border:1px solid #dbe5df;border-radius:12px;background:#f8fbf9">
+   <h3 style="margin:0 0 10px">💰 টাকা জমা যোগ করো</h3>
+   <div class="date-row">
+    <div><label for="depositDate">জমার তারিখ</label><input type="date" id="depositDate"></div>
+    <div><label for="depositInput">জমার পরিমাণ (৳)</label><input type="number" id="depositInput" min="0.01" step="0.01" inputmode="decimal" placeholder="যেমন: ২০০০"></div>
+   </div>
+   <div class="actions"><button class="primary" id="saveDeposit">জমা যোগ করো</button></div>
+   <h3 style="margin:16px 0 8px">এই মাসের জমার তালিকা</h3>
+   <div id="depositHistory" class="deposit-history-list">এখনো কোনো জমা যোগ করা হয়নি।</div>
+  </div>
+  <div class="month-history">
+   <label for="monthHistory">আগের মাসগুলোর হিসাব</label>
+   <select id="monthHistory"><option value="">মাস নির্বাচন করো</option></select>
+   <p class="hint">যে মাসে মিল বা জমার হিসাব আছে, সেটি এখানে দেখা যাবে।</p>
+  </div>
+  <div class="ratebox"><span>মিল রেট: <strong>৩০ মিল = ৳২,৮০০</strong></span><span>প্রতি মিল: <strong id="perMeal">৳৯৩.৩৩</strong></span></div>
+ </section>
+
+
+
+ <section class="panel" id="sheetsSyncPanel">
+  <h2>🔗 Google Sheets Live Sync</h2>
+  <p class="hint">Apps Script থেকে পাওয়া Web App URL এবং একই Secret Key এখানে বসাও। এরপর মিল বা জমার হিসাব সংরক্ষণ করলে Google Sheets-এ পাঠানো হবে।</p>
+  <div style="margin-top:12px"><label for="sheetUrl">Google Apps Script Web App URL</label><input id="sheetUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+  <div style="margin-top:12px"><label for="sheetSecret">Secret Key</label><input id="sheetSecret" type="password" placeholder="তোমার Apps Script Secret Key" autocomplete="off"></div>
+  <div class="actions"><button class="primary" id="saveSheetConfig">Sync সেটিংস সংরক্ষণ</button><button class="secondary" id="syncNow">এখনই Sync</button></div>
+  <p class="hint" id="syncStatus" aria-live="polite">এখনো Google Sheets সংযোগ সেট করা হয়নি।</p>
+ </section>
+
+ <section class="panel" id="monthlyReport">
+  <h2>📋 <span id="listMonth"></span> মাসের সম্পূর্ণ দৈনিক তালিকা</h2>
+  <p class="hint">পুরো মাসের প্রতিটি তারিখ দেখানো হবে। যেদিন মিল নেই, সেদিনও ০ হিসেবে থাকবে।</p>
+  <div id="entries"></div>
+  <div class="total-line"><span>মাসের সর্বমোট বিল</span><span id="footerTotal">৳০</span></div>
+ </section>
+ <p class="hint" style="text-align:center">তোমার হিসাব এই ব্রাউজার/ডিভাইসে সংরক্ষিত থাকে। ফোন পরিবর্তন বা ব্রাউজারের ডেটা মুছে ফেলার আগে Backup ডাউনলোড করে রাখবে।</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const RATE=2800/30;
+const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const bn=n=>Number(n||0).toLocaleString('bn-BD',{maximumFractionDigits:2});
+const money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{minimumFractionDigits:0,maximumFractionDigits:2});
+const monthOf=date=>date.slice(0,7);
+let records=JSON.parse(localStorage.getItem('mealLedgerRecords')||'{}');
+let deposits=JSON.parse(localStorage.getItem('mealLedgerDeposits')||'{}');
+let depositTransactions=JSON.parse(localStorage.getItem('mealLedgerDepositTransactions')||'[]');
+let draft={lunch:0,dinner:0};
+function persist(){localStorage.setItem('mealLedgerRecords',JSON.stringify(records));localStorage.setItem('mealLedgerDeposits',JSON.stringify(deposits));localStorage.setItem('mealLedgerDepositTransactions',JSON.stringify(depositTransactions));syncToSheets()}
+const SHEET_URL_KEY='mealLedgerSheetUrl',SHEET_SECRET_KEY='mealLedgerSheetSecret';
+function setSyncStatus(message){const el=$('syncStatus');if(el)el.textContent=message}
+function syncToSheets(){
+ const url=localStorage.getItem(SHEET_URL_KEY),secret=localStorage.getItem(SHEET_SECRET_KEY);
+ if(!url||!secret)return;
+ const payload={secret,records,deposits,depositTransactions,updatedAt:new Date().toISOString()};
+ try{
+  fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),keepalive:true});
+  setSyncStatus('Sync পাঠানো হয়েছে। Google Sheets-এ আপডেট হতে কয়েক সেকেন্ড লাগতে পারে।');
+ }catch(e){setSyncStatus('Sync পাঠানো যায়নি। URL ও ইন্টারনেট সংযোগ পরীক্ষা করো।')}
+}
+function loadSheetConfig(){
+ $('sheetUrl').value=localStorage.getItem(SHEET_URL_KEY)||'';
+ $('sheetSecret').value=localStorage.getItem(SHEET_SECRET_KEY)||'';
+ if(localStorage.getItem(SHEET_URL_KEY))setSyncStatus('Google Sheets Sync কনফিগার করা আছে। পরিবর্তন করলে ডেটা পাঠানো হবে।');
+}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T12:00:00').getTime())}
+function dayRecord(date){return records[date]||{lunch:0,dinner:0}}
+function count(r){return Number(r.lunch||0)+Number(r.dinner||0)}
+function setDraftFromDate(){let r=dayRecord($('entryDate').value);draft={lunch:Number(r.lunch||0),dinner:Number(r.dinner||0)};renderDraft()}
+function renderDraft(){
+ $('lunchCount').textContent=bn(draft.lunch);$('dinnerCount').textContent=bn(draft.dinner);
+ const d=$('entryDate').value;$('dateLabel').value=d?new Date(d+'T12:00:00').toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+}
+function render(){
+ const m=$('monthSelect').value||today().slice(0,7);
+ const monthDate=new Date(m+'-15T12:00:00');
+ $('listMonth').textContent=monthDate.toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
+ const dates=Object.keys(records).filter(d=>monthOf(d)===m&&count(records[d])>0).sort();
+ const total=dates.reduce((s,d)=>s+count(records[d]),0),days=dates.length,bill=total*RATE;
+ const txs=depositTransactions.filter(x=>monthOf(x.date)===m);
+ const deposited=Number(deposits[m]||0)+txs.reduce((sum,x)=>sum+Number(x.amount||0),0),balance=bill-deposited;
+ $('monthMeals').textContent=bn(total);$('monthBill').textContent=money(bill);$('mealDays').textContent=bn(days);
+ $('footerTotal').textContent=money(bill);
+ $('depositShown').textContent=money(deposited);
+ const history=$('depositHistory');
+ const legacy=Number(deposits[m]||0)>0?`<div class="deposit-row">পুরোনো জমা (তারিখ সংরক্ষিত নেই): <strong>${money(deposits[m])}</strong></div>`:'';
+ history.innerHTML=(legacy+txs.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).map(x=>`<div class="deposit-row" style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e5e7eb"><span>${new Date(x.date+'T12:00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'short',year:'numeric'})} · <strong>${money(x.amount)}</strong></span><button class="smallbtn" onclick="removeDeposit('${x.id}')">মুছুন</button></div>`).join(''))||'এখনো কোনো জমা যোগ করা হয়নি।';
+ $('balanceShown').textContent=money(balance);
+ $('balanceShown').style.color=balance>0?'#b91c1c':'#166534';
+ const year=monthDate.getFullYear(),month=monthDate.getMonth(),daysInMonth=new Date(year,month+1,0).getDate();
+ let rows='';
+ for(let day=1;day<=daysInMonth;day++){
+   const d=`${m}-${String(day).padStart(2,'0')}`,r=dayRecord(d),n=count(r),cost=n*RATE;
+   const dt=new Date(d+'T12:00:00').toLocaleDateString('bn-BD',{weekday:'short',day:'numeric',month:'short'});
+   rows+=`<tr><td>${dt}</td><td>${bn(r.lunch||0)}</td><td>${bn(r.dinner||0)}</td><td>${bn(n)}</td><td>${money(cost)}</td><td class="no-print"><button class="smallbtn" onclick="loadDate('${d}')">সম্পাদনা</button></td></tr>`;
+ }
+ $('entries').innerHTML=`<div class="report-wrap"><table class="report-table"><thead><tr><th>তারিখ</th><th>দুপুর</th><th>রাত</th><th>মোট মিল</th><th>টাকা</th><th class="no-print">কাজ</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>সর্বমোট</td><td>${bn(dates.reduce((s,d)=>s+Number(records[d].lunch||0),0))}</td><td>${bn(dates.reduce((s,d)=>s+Number(records[d].dinner||0),0))}</td><td>${bn(total)}</td><td>${money(bill)}</td><td class="no-print"></td></tr></tfoot></table></div>`;
+ $('monthHistory').innerHTML='<option value="">মাস নির্বাচন করো</option>'+availableMonths().map(x=>`<option value="${x}">${new Date(x+'-15T12:00:00').toLocaleDateString('bn-BD',{month:'long',year:'numeric'})}</option>`).join('');
+ $('monthHistory').value=m;
+}
+function availableMonths(){
+ return [...new Set([...Object.keys(records).filter(d=>count(records[d])>0).map(monthOf),...Object.keys(deposits),...depositTransactions.map(x=>monthOf(x.date))])].sort().reverse();
+}
+function add(type){draft[type]++;renderDraft()}
+function minus(type){draft[type]=Math.max(0,draft[type]-1);renderDraft()}
+function saveDay(){
+ const d=$('entryDate').value;if(!validDate(d)){toast('সঠিক তারিখ নির্বাচন করো');return}
+ if(draft.lunch===0&&draft.dinner===0){delete records[d]}else records[d]={lunch:draft.lunch,dinner:draft.dinner};
+ persist();$('monthSelect').value=monthOf(d);render();toast('দিনের মিলের হিসাব সংরক্ষণ হয়েছে');
+}
+function loadDate(d){$('entryDate').value=d;setDraftFromDate();window.scrollTo({top:0,behavior:'smooth'});toast('তারিখের হিসাব সম্পাদনার জন্য লোড হয়েছে')}
+function removeDate(d){if(!confirm('এই দিনের সব মিল মুছে ফেলবে?'))return;delete records[d];persist();if($('entryDate').value===d){draft={lunch:0,dinner:0};renderDraft()}render();toast('দিনের হিসাব মুছে ফেলা হয়েছে')}
+$('addLunch').onclick=()=>add('lunch');$('addDinner').onclick=()=>add('dinner');$('minusLunch').onclick=()=>minus('lunch');$('minusDinner').onclick=()=>minus('dinner');
+$('saveDay').onclick=saveDay;$('clearDay').onclick=()=>{draft={lunch:0,dinner:0};renderDraft();toast('ইনপুট শূন্য করা হয়েছে')};
+$('entryDate').onchange=()=>{setDraftFromDate();$('monthSelect').value=monthOf($('entryDate').value);render()};
+$('monthSelect').onchange=render;
+function shiftEntryDay(delta){
+ const current=$('entryDate').value||today();
+ const d=new Date(current+'T12:00:00');
+ d.setDate(d.getDate()+delta);
+ const next=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ $('entryDate').value=next;
+ $('monthSelect').value=monthOf(next);
+ setDraftFromDate();
+ render();
+}
+function shiftMonthView(delta){
+ const selected=$('entryDate').value||today();
+ const [year,month]=($('monthSelect').value||monthOf(selected)).split('-').map(Number);
+ const targetFirst=new Date(year,month-1+delta,1,12);
+ const targetYear=targetFirst.getFullYear(),targetMonth=targetFirst.getMonth();
+ const wantedDay=Number(selected.slice(8,10))||1;
+ const lastDay=new Date(targetYear,targetMonth+1,0).getDate();
+ const day=Math.min(wantedDay,lastDay);
+ const next=`${targetYear}-${String(targetMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+ $('monthSelect').value=monthOf(next);
+ $('entryDate').value=next;
+ setDraftFromDate();
+ render();
+}
+$('prevDay').onclick=()=>shiftEntryDay(-1);
+$('nextDay').onclick=()=>shiftEntryDay(1);
+$('prevMonth').onclick=()=>shiftMonthView(-1);
+$('nextMonth').onclick=()=>shiftMonthView(1);
+
+$('monthHistory').onchange=()=>{if($('monthHistory').value){$('monthSelect').value=$('monthHistory').value;render()}};
+$('saveDeposit').onclick=()=>{const date=$('depositDate').value,v=Number($('depositInput').value||0);if(!validDate(date)||!Number.isFinite(v)||v<=0){toast('সঠিক জমার তারিখ ও টাকার পরিমাণ দাও');return}depositTransactions.push({id:Date.now().toString(),date,amount:v});$('monthSelect').value=monthOf(date);persist();render();toast('তারিখসহ জমার হিসাব যোগ হয়েছে')};
+function removeDeposit(id){if(!confirm('এই জমার এন্ট্রি মুছে ফেলবে?'))return;depositTransactions=depositTransactions.filter(x=>x.id!==id);persist();render();toast('জমার এন্ট্রি মুছে ফেলা হয়েছে')}
+window.removeDeposit=removeDeposit;
+$('saveSheetConfig').onclick=()=>{const url=$('sheetUrl').value.trim(),secret=$('sheetSecret').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)||!secret){toast('সঠিক Apps Script URL ও Secret Key দাও');return}localStorage.setItem(SHEET_URL_KEY,url);localStorage.setItem(SHEET_SECRET_KEY,secret);syncToSheets();toast('Sync সেটিংস সংরক্ষিত হয়েছে')};
+$('syncNow').onclick=()=>{if(!localStorage.getItem(SHEET_URL_KEY)){toast('আগে Apps Script URL সেট করো');return}syncToSheets();toast('Sync পাঠানো হয়েছে')};
+$('csvBtn').onclick=()=>{
+ const m=$('monthSelect').value,lines=[['তারিখ','দুপুরের মিল','রাতের মিল','মোট মিল','টাকা']];
+ const dt=new Date(m+'-15T12:00:00'),nDays=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();
+ let meals=0,amount=0;
+ for(let i=1;i<=nDays;i++){const d=`${m}-${String(i).padStart(2,'0')}`,r=dayRecord(d),n=count(r),cost=n*RATE;meals+=n;amount+=cost;lines.push([d,r.lunch||0,r.dinner||0,n,cost.toFixed(2)])}
+ const txs=depositTransactions.filter(x=>monthOf(x.date)===m),paid=Number(deposits[m]||0)+txs.reduce((sum,x)=>sum+Number(x.amount||0),0);
+ lines.push(['মোট','','',meals,amount.toFixed(2)],['মোট জমা','','','',paid.toFixed(2)],['বাকি','','','',(amount-paid).toFixed(2)],[],['জমার তারিখ','জমার পরিমাণ','','','']);
+ txs.sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>lines.push([x.date,x.amount.toFixed(2),'','','']));
+ if(Number(deposits[m]||0)>0)lines.push(['পুরোনো জমা (তারিখ অজানা)',Number(deposits[m]).toFixed(2),'','','']);
+ const csv='\uFEFF'+lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`meal-report-${m}.csv`;a.click();URL.revokeObjectURL(a.href);
+};
+$('pdfBtn').onclick=()=>window.print();
+$('thisMonth').onclick=()=>{$('monthSelect').value=today().slice(0,7);$('entryDate').value=today();setDraftFromDate();render()};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({records,deposits,depositTransactions,version:3,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meal-ledger-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.records||typeof data.records!=='object')throw Error();if(!confirm('Backup-এর হিসাব বর্তমান হিসাবের সঙ্গে যোগ হবে। চালিয়ে যাবে?'))return;for(let [d,r] of Object.entries(data.records)){if(!validDate(d)||!r||!Number.isFinite(Number(r.lunch))||!Number.isFinite(Number(r.dinner)))continue;records[d]={lunch:Math.max(0,Number(r.lunch)),dinner:Math.max(0,Number(r.dinner))}}if(data.deposits&&typeof data.deposits==='object')for(let [m,v] of Object.entries(data.deposits)){if(/^\\d{4}-\\d{2}$/.test(m)&&Number.isFinite(Number(v))&&Number(v)>=0)deposits[m]=Number(v)}if(Array.isArray(data.depositTransactions)){const known=new Set(depositTransactions.map(x=>String(x.id)));for(const x of data.depositTransactions){if(x&&validDate(String(x.date||''))&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0){const id=String(x.id||`${x.date}-${x.amount}-${depositTransactions.length}`);if(!known.has(id)){depositTransactions.push({id,date:x.date,amount:Number(x.amount)});known.add(id)}}}}persist();render();toast('Backup Restore হয়েছে')}catch(_){toast('সঠিক Backup ফাইল নির্বাচন করো')}e.target.value=''};
+loadSheetConfig();$('monthSelect').value=today().slice(0,7);$('entryDate').value=today();$('depositDate').value=today();setDraftFromDate();render();
+</script>
+</body>
+</html>
